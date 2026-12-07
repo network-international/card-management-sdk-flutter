@@ -1,3 +1,9 @@
+## 0.3.0
+
+* **Breaking:** iOS integration now requires Swift Package Manager; CocoaPods integration for this plugin is no longer supported.
+* Require Flutter 3.41 or later and resolve Core 0.1.1 through Swift Package Manager.
+* Migrate the iOS example to Swift Package Manager and refresh its plugin lockfile.
+
 ## 0.2.0
 
 * Native stack uses **Core only** (`ae.network:ni-card-management-sdk-core:0.1.1` / XCFramework 0.1.1). Removed dependency on Android/iOS UI SDKs — Flutter owns UI.
