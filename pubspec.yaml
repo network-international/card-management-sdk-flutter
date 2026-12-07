@@ -1,13 +1,13 @@
 name: card_management_sdk
 description: "Flutter plugin for Network International card management flows, including card details and PIN operations on Android and iOS."
-version: 0.2.0
+version: 0.3.0
 homepage: https://github.com/network-international/card-management-sdk-flutter
 repository: https://github.com/network-international/card-management-sdk-flutter
 issue_tracker: https://github.com/network-international/card-management-sdk-flutter/issues
 
 environment:
   sdk: ^3.11.1
-  flutter: '>=3.3.0'
+  flutter: '>=3.41.0'
 
 dependencies:
   flutter:

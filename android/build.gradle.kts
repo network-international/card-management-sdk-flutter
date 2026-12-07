@@ -1,5 +1,5 @@
 group = "global.network.card_management_sdk"
-version = "0.2.0"
+version = "0.3.0"
 
 buildscript {
     val kotlinVersion = "2.2.20"

@@ -17,7 +17,7 @@ The Network International Card Management SDK Flutter Plugin allows you to integ
 
 - **Android** API level 24+
 - **iOS** 15.0+
-- **Flutter** 3.3.0 or higher
+- **Flutter** 3.41.0 or higher
 - **Dart** 3.11.1 or higher
 
 ## Installation
@@ -28,7 +28,7 @@ Add the dependency in your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-	card_management_sdk: ^0.2.0
+  card_management_sdk: ^0.3.0
 ```
 
 This plugin uses **Core** `0.1.1` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
@@ -38,6 +38,10 @@ Then install packages:
 ```bash
 flutter pub get
 ```
+
+### Release validation
+
+Run `./release.sh` from a clean, reviewed release commit to test, analyze, build the Android example, and run the pub.dev publish dry run. Validate the iOS example separately. The script does not commit, tag, push, or publish.
 
 ## SDK Configuration
 
@@ -218,18 +222,18 @@ If minification is disabled, these rules are not required.
 ### Platform Requirements
 
 - **iOS Deployment Target**: 15.0 or higher
-- **Swift Version**: 5.0+
-- **CocoaPods**: Required for dependency management
+- **Xcode**: 15 or later
+- **Swift Package Manager**: Required for this plugin's iOS integration. CocoaPods integration of this plugin is not supported.
 
 ### Configuration
 
-The plugin is automatically registered in your Flutter app. No additional platform configuration is required beyond the standard Flutter setup.
+Enable Swift Package Manager in your Flutter application. Flutter 3.44 and later enables it by default; on earlier supported versions, run:
 
-Ensure your `ios/Podfile` includes the correct minimum platform version:
-
-```ruby
-platform :ios, '15.0'
+```bash
+flutter config --enable-swift-package-manager
 ```
+
+The plugin is automatically registered and Swift Package Manager resolves Core 0.1.1. Other plugins may still require CocoaPods.
 
 ### Privacy Manifest
 
@@ -254,13 +258,13 @@ This plugin includes a privacy manifest (`PrivacyInfo.xcprivacy`) to comply with
 - Clean and rebuild: `flutter clean && flutter pub get && flutter run`
 - Check that `ae.network.nicardmanagementsdk` package is properly resolved
 
-### iOS: Pod Installation Issues
+### iOS: Package Resolution Issues
 
-**Problem**: Pod installation fails  
+**Problem**: The plugin or Core package fails to resolve
 **Solution**:
-- Update CocoaPods: `pod repo update`
-- Clean and reinstall: `rm -rf ios/Pods ios/Podfile.lock && flutter pub get`
-- Verify iOS deployment target matches Podfile settings (15.0+)
+- Check that Swift Package Manager is enabled and Xcode is 15 or later.
+- Run `flutter pub get` and check connectivity to the Core GitHub repository and release.
+- Verify the app's iOS deployment target is 15.0 or later.
 
 ### Network Errors
 
