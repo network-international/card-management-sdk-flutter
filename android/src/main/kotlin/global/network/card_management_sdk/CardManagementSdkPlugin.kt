@@ -75,7 +75,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             }
 
             response.isError?.let {
-                result.error(errorCode(it), it.errorMessage, null)
+                result.error(errorCode(it), it.errorMessage, errorDetails(it))
                 return@launchSdkCall
             }
 
@@ -109,7 +109,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             }
 
             response.isError?.let {
-                result.error(errorCode(it), it.errorMessage, null)
+                result.error(errorCode(it), it.errorMessage, errorDetails(it))
                 return@launchSdkCall
             }
 
@@ -131,7 +131,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             }
 
             response.isError?.let {
-                result.error(errorCode(it), it.errorMessage, null)
+                result.error(errorCode(it), it.errorMessage, errorDetails(it))
                 return@launchSdkCall
             }
 
@@ -154,7 +154,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             }
 
             response.isError?.let {
-                result.error(errorCode(it), it.errorMessage, null)
+                result.error(errorCode(it), it.errorMessage, errorDetails(it))
                 return@launchSdkCall
             }
 
@@ -170,7 +170,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             }
 
             response.error?.let {
-                result.error(errorCode(it), it.errorMessage, null)
+                result.error(errorCode(it), it.errorMessage, errorDetails(it))
                 return@launchSdkCall
             }
 
@@ -205,6 +205,13 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
     }
 
     private fun errorCode(errorResponse: NIErrorResponse): String = errorResponse.error.name
+
+    private fun errorDetails(errorResponse: NIErrorResponse): Map<String, String>? =
+        runCatching {
+            errorResponse.javaClass
+                .getMethod("getUniqueReferenceCode")
+                .invoke(errorResponse) as? String
+        }.getOrNull()?.let { mapOf("uniqueReferenceCode" to it) }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel.setMethodCallHandler(null)

@@ -31,7 +31,7 @@ dependencies:
   card_management_sdk: ^0.3.0
 ```
 
-This plugin uses **Core** `0.1.1` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
+This plugin uses **Core** `0.2.0` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
 
 Then install packages:
 
@@ -163,6 +163,8 @@ try {
 	await sdk.initialize(...);
 } on PlatformException catch (e) {
 	print('Platform error: ${e.code} - ${e.message}');
+	// When the backend returns it, server correlation is exposed as:
+	// final referenceCode = (e.details as Map?)?['uniqueReferenceCode'];
 	// Handle platform-specific errors
 } catch (e) {
 	print('Unexpected error: $e');
@@ -233,7 +235,7 @@ Enable Swift Package Manager in your Flutter application. Flutter 3.44 and later
 flutter config --enable-swift-package-manager
 ```
 
-The plugin is automatically registered and Swift Package Manager resolves Core 0.1.1. Other plugins may still require CocoaPods.
+The plugin is automatically registered and Swift Package Manager resolves Core 0.2.0. Other plugins may still require CocoaPods.
 
 ### Privacy Manifest
 

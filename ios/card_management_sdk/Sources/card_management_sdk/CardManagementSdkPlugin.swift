@@ -66,7 +66,11 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
         }
         api.getCardDetails { cardDetails, errorResponse, _ in
             if let error = errorResponse {
-                result(FlutterError(code: error.errorCode, message: error.errorMessage, details: nil))
+                result(FlutterError(
+                    code: error.errorCode,
+                    message: error.errorMessage,
+                    details: Self.errorDetails(error)
+                ))
                 return
             }
             guard let details = cardDetails else {
@@ -98,7 +102,11 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
         }
         api.setPin(pin: pin) { successResponse, errorResponse, _ in
             if let error = errorResponse {
-                result(FlutterError(code: error.errorCode, message: error.errorMessage, details: nil))
+                result(FlutterError(
+                    code: error.errorCode,
+                    message: error.errorMessage,
+                    details: Self.errorDetails(error)
+                ))
                 return
             }
             result(["status": successResponse?.message ?? "success"])
@@ -119,7 +127,11 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
         }
         api.verifyPin(pin: pin) { successResponse, errorResponse, _ in
             if let error = errorResponse {
-                result(FlutterError(code: error.errorCode, message: error.errorMessage, details: nil))
+                result(FlutterError(
+                    code: error.errorCode,
+                    message: error.errorMessage,
+                    details: Self.errorDetails(error)
+                ))
                 return
             }
             result(["status": successResponse?.message ?? "success"])
@@ -141,7 +153,11 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
         }
         api.changePin(oldPin: oldPin, newPin: newPin) { successResponse, errorResponse, _ in
             if let error = errorResponse {
-                result(FlutterError(code: error.errorCode, message: error.errorMessage, details: nil))
+                result(FlutterError(
+                    code: error.errorCode,
+                    message: error.errorMessage,
+                    details: Self.errorDetails(error)
+                ))
                 return
             }
             result(["status": successResponse?.message ?? "success"])
@@ -158,12 +174,22 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
                 result(FlutterError(
                     code: error.errorCode,
                     message: error.errorMessage,
-                    details: nil
+                    details: Self.errorDetails(error)
                 ))
                 return
             }
             result(viewPinResponse)
         }
+    }
+
+    private static func errorDetails(_ error: NIErrorResponse) -> [String: String]? {
+        for child in Mirror(reflecting: error).children {
+            if child.label == "uniqueReferenceCode",
+               let referenceCode = child.value as? String {
+                return ["uniqueReferenceCode": referenceCode]
+            }
+        }
+        return nil
     }
 }
 
