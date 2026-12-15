@@ -1,3 +1,7 @@
+## 0.4.0
+
+* Update the native Core dependency to 0.2.0 and expose `uniqueReferenceCode` in platform error details.
+
 ## 0.3.0
 
 * **Breaking:** iOS integration now requires Swift Package Manager; CocoaPods integration for this plugin is no longer supported.
