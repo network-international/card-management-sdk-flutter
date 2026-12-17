@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'card_management_sdk'
-  s.version          = '0.2.0'
+  s.version          = '0.2.1'
   s.summary          = 'SDKs to help card issuers to consume our APIs from Flutter applications.'
   s.description      = 'SDKs to help card issuers to consume our APIs from Flutter applications.'
   s.homepage         = 'https://developer.network.global'
@@ -17,7 +17,7 @@ Pod::Spec.new do |s|
   s.swift_version = '5.0'
 
   # Core is SPM/binary-only (no CocoaPods product). Fetch XCFramework from the public Release.
-  core_version = '0.1.1'
+  core_version = '0.1.2'
   s.prepare_command = <<-CMD
     set -euo pipefail
     VERSION="#{core_version}"
