@@ -28,10 +28,10 @@ Add the dependency in your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  card_management_sdk: ^0.3.0
+  card_management_sdk: ^0.3.1
 ```
 
-This plugin uses **Core** `0.1.1` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
+This plugin uses **Core** `0.1.2` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
 
 Then install packages:
 
@@ -42,6 +42,10 @@ flutter pub get
 ### Release validation
 
 Run `./release.sh` from a clean, reviewed release commit to test, analyze, build the Android example, and run the pub.dev publish dry run. Validate the iOS example separately. The script does not commit, tag, push, or publish.
+
+### Upgrading from 0.3.0
+
+Version 0.3.1 is a compatibility patch with no public API changes. It keeps the Flutter 3.41+ requirement and Swift Package Manager integration. Run `flutter pub get` and resolve Swift packages again so both lockfiles record Core 0.1.2. Do not apply CocoaPods migration or later 0.4.x API features to this release line.
 
 ## SDK Configuration
 
@@ -233,7 +237,7 @@ Enable Swift Package Manager in your Flutter application. Flutter 3.44 and later
 flutter config --enable-swift-package-manager
 ```
 
-The plugin is automatically registered and Swift Package Manager resolves Core 0.1.1. Other plugins may still require CocoaPods.
+The plugin is automatically registered and Swift Package Manager resolves Core 0.1.2. Other plugins may still require CocoaPods.
 
 ### Privacy Manifest
 
