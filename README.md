@@ -17,7 +17,7 @@ The Network International Card Management SDK Flutter Plugin allows you to integ
 
 - **Android** API level 24+
 - **iOS** 15.0+
-- **Flutter** 3.41.0 or higher
+- **Flutter** 3.41.0 or higher for `0.3.x+`; legacy `0.2.x` supports Flutter 3.3.0+
 - **Dart** 3.11.1 or higher
 
 ## Installation
@@ -28,7 +28,7 @@ Add the dependency in your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  card_management_sdk: ^0.3.0
+  card_management_sdk: ^0.4.1
 ```
 
 This plugin uses **Core** `0.2.0` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
@@ -38,6 +38,77 @@ Then install packages:
 ```bash
 flutter pub get
 ```
+
+## Migration guide
+
+### Choose the patch line for your current environment
+
+The Android certificate-subject compatibility fix is released as a patch on each maintained line:
+
+| Current Flutter plugin line | Fixed version | Tooling/iOS packaging retained |
+| --- | --- | --- |
+| `0.2.x` | `0.2.1` | Flutter `>=3.3.0`; CocoaPods delivery for the plugin |
+| `0.3.x` | `0.3.1` | Flutter `>=3.41.0`; Swift Package Manager |
+| `0.4.x` | `0.4.1` | Latest constraints; Swift Package Manager |
+
+This allows an application to receive the Core fix without first upgrading Flutter/Dart or changing its iOS packaging model. `0.1.6` is not affected by the Android certificate-subject regression.
+
+### `0.1.6` to `0.2.x`
+
+This is primarily a native dependency migration; the Dart `initialize` and card/PIN methods remain the same.
+
+- Android moves from the JitPack native UI SDK to public Core `0.1.x`.
+- iOS moves from the CocoaPods `NICardManagementSDK` dependency to the Core XCFramework downloaded by the plugin.
+- Flutter owns the presentation layer; remove direct native UI SDK dependencies only if the application does not use them elsewhere.
+- Re-run dependency installation:
+
+```bash
+flutter clean
+flutter pub get
+```
+
+If Android is the only target, use `0.2.1` to avoid the Core certificate-subject regression while retaining the older Flutter compatibility line.
+
+### `0.2.x` to `0.3.x`
+
+This is the breaking iOS packaging transition:
+
+1. Use Flutter `>=3.41.0`.
+2. Enable Swift Package Manager for the Flutter project:
+
+```bash
+flutter config --enable-swift-package-manager
+```
+
+3. Regenerate the iOS dependency graph and verify the project:
+
+```bash
+flutter clean
+flutter pub get
+cd example
+flutter build ios --debug --simulator --no-codesign
+```
+
+Run equivalent commands in your host application directory. Do not remove CocoaPods globally if other Flutter plugins or host application dependencies still require it; this plugin no longer provides a podspec and resolves Core through SwiftPM.
+
+### `0.3.x` to `0.4.x`
+
+There is no known Dart API-breaking change:
+
+- Core moves from `0.1.x` to `0.2.x`;
+- native error handling exposes `uniqueReferenceCode` in `PlatformException.details` when the backend provides it;
+- iOS remains SwiftPM-based.
+
+```dart
+try {
+  await sdk.getCardDetails();
+} on PlatformException catch (e) {
+  final referenceCode = (e.details as Map?)?['uniqueReferenceCode'];
+  // Correlate backend/support logs using referenceCode.
+}
+```
+
+For the Android certificate compatibility fix, use `0.4.1` rather than `0.4.0`.
 
 ### Release validation
 
