@@ -1,3 +1,8 @@
+## 0.3.1
+
+* Pin Android and iOS Core to 0.1.2 while retaining the Flutter 3.41+ and Swift Package Manager integration line.
+* No public API changes; consumers migrating from 0.3.0 only need to refresh their Flutter and SwiftPM lockfiles.
+
 ## 0.3.0
 
 * **Breaking:** iOS integration now requires Swift Package Manager; CocoaPods integration for this plugin is no longer supported.
