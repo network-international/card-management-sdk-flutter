@@ -28,16 +28,20 @@ Add the dependency in your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-	card_management_sdk: ^0.2.0
+	card_management_sdk: ^0.2.1
 ```
 
-This plugin uses **Core** `0.1.1` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
+This plugin uses **Core** `0.1.2` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
 
 Then install packages:
 
 ```bash
 flutter pub get
 ```
+
+### Upgrading from 0.2.0
+
+Version 0.2.1 is a compatibility patch with no public API changes. It keeps Flutter 3.3+ support and the CocoaPods-based iOS integration. Run `flutter pub get`, then refresh the iOS CocoaPods lockfile with `pod install` from the `ios` app directory. Do not migrate this release line to Swift Package Manager.
 
 ## SDK Configuration
 

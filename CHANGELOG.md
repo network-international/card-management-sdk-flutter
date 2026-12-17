@@ -1,3 +1,8 @@
+## 0.2.1
+
+* Pin Android and iOS Core to 0.1.2 while retaining the Flutter 3.3+ and CocoaPods integration line.
+* No public API changes; consumers migrating from 0.2.0 only need to refresh their Flutter and CocoaPods lockfiles.
+
 ## 0.2.0
 
 * Native stack uses **Core only** (`ae.network:ni-card-management-sdk-core:0.1.1` / XCFramework 0.1.1). Removed dependency on Android/iOS UI SDKs — Flutter owns UI.
