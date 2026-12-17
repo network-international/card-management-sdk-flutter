@@ -1,3 +1,8 @@
+## 0.4.1
+
+* Update native Core to 0.2.1 to restore the legacy Android certificate Common Name and prevent backend `1000 / Validation failed` regressions.
+* Add migration guidance for 0.2.x, 0.3.x, and 0.4.x consumers.
+
 ## 0.4.0
 
 * Update the native Core dependency to 0.2.0 and expose `uniqueReferenceCode` in platform error details.

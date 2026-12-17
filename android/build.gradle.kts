@@ -1,5 +1,5 @@
 group = "global.network.card_management_sdk"
-version = "0.4.0"
+version = "0.4.1"
 
 buildscript {
     val kotlinVersion = "2.2.20"
@@ -73,7 +73,7 @@ android {
 
 dependencies {
     // Programmatic Core only (plugin owns Flutter UI).
-    implementation("ae.network:ni-card-management-sdk-core:0.2.0")
+    implementation("ae.network:ni-card-management-sdk-core:0.2.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")
