@@ -1,3 +1,8 @@
+## 0.4.2
+
+* Update native Core to 0.2.2 to preserve Gson `@SerializedName` metadata in minified Android releases and keep card/PIN request and response wire field names intact.
+* Mark Flutter Android releases 0.2.0 through 0.4.1 as affected; migrate directly to 0.4.2. Earlier plugin lines will not receive backports.
+
 ## 0.4.1
 
 * Update native Core to 0.2.1 to restore the legacy Android certificate Common Name and prevent backend `1000 / Validation failed` regressions.

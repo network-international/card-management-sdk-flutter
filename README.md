@@ -28,10 +28,10 @@ Add the dependency in your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  card_management_sdk: ^0.4.1
+  card_management_sdk: ^0.4.2
 ```
 
-This plugin uses **Core** `0.2.0` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
+This plugin uses **Core** `0.2.2` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
 
 Then install packages:
 
@@ -41,17 +41,13 @@ flutter pub get
 
 ## Migration guide
 
-### Choose the patch line for your current environment
+### Affected Android versions
 
-The Android certificate-subject compatibility fix is released as a patch on each maintained line:
+Flutter Android releases `0.2.0` through `0.4.1` depend on affected minified Core artifacts. R8 removed Gson `@SerializedName` metadata, which could cause `NETWORK_ERROR` / `error_code=1000` / `validation failed`.
 
-| Current Flutter plugin line | Fixed version | Tooling/iOS packaging retained |
-| --- | --- | --- |
-| `0.2.x` | `0.2.1` | Flutter `>=3.3.0`; CocoaPods delivery for the plugin |
-| `0.3.x` | `0.3.1` | Flutter `>=3.41.0`; Swift Package Manager |
-| `0.4.x` | `0.4.1` | Latest constraints; Swift Package Manager |
+The supported replacement is `0.4.2`. Earlier plugin lines do not receive backports; update Flutter/Dart and the iOS package model if required by the `0.4.x` constraints. Flutter `0.1.6` is not affected by this specific Android Core release-serialization regression.
 
-This allows an application to receive the Core fix without first upgrading Flutter/Dart or changing its iOS packaging model. `0.1.6` is not affected by the Android certificate-subject regression.
+Client-side ProGuard rules cannot repair the already-minified Core AAR. Upgrade the SDK instead of relying on a host-app keep rule.
 
 ### `0.1.6` to `0.2.x`
 
@@ -67,7 +63,7 @@ flutter clean
 flutter pub get
 ```
 
-If Android is the only target, use `0.2.1` to avoid the Core certificate-subject regression while retaining the older Flutter compatibility line.
+This historical compatibility line is affected by the Core release-serialization regression. Use `0.4.2` for Android production builds.
 
 ### `0.2.x` to `0.3.x`
 
@@ -108,7 +104,7 @@ try {
 }
 ```
 
-For the Android certificate compatibility fix, use `0.4.1` rather than `0.4.0`.
+For Android, use `0.4.2`; `0.4.0` and `0.4.1` use affected Core artifacts.
 
 ### Release validation
 
