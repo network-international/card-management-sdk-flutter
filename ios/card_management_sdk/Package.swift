@@ -11,7 +11,7 @@ let package = Package(
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         .package(
             url: "https://github.com/network-international/card-management-sdk-core.git",
-            exact: "0.2.2"
+            exact: "0.2.3"
         ),
     ],
     targets: [

@@ -1,3 +1,9 @@
+## 0.4.3
+
+* Upgrade native Core to 0.2.3 so iOS framework slices include `CFBundleShortVersionString` and a privacy manifest.
+* Remove the invalid networking required-reason declaration from the iOS privacy manifest.
+* Document the temporary Flutter iOS archive workaround for Core binaries missing `CFBundleShortVersionString`.
+
 ## 0.4.2
 
 * Update native Core to 0.2.2 to preserve Gson `@SerializedName` metadata in minified Android releases and keep card/PIN request and response wire field names intact.

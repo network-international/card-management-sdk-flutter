@@ -28,10 +28,63 @@ Add the dependency in your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  card_management_sdk: ^0.4.2
+  card_management_sdk: ^0.4.3
 ```
 
-This plugin uses **Core** `0.2.2` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
+This plugin uses **Core** `0.2.3` on Android/iOS (not the native UI SDKs). Native façade docs: [Core README](https://github.com/network-international/card-management-sdk-core).
+
+### iOS App Store upload workaround
+
+Flutter versions `0.2.0` through `0.4.2` embed affected Core XCFramework
+versions whose framework `Info.plist` is missing
+`CFBundleShortVersionString`. App Store Connect can reject an archive with:
+
+```text
+NICardManagementSDKCore.framework: Missing required Info.plist key:
+CFBundleShortVersionString
+```
+
+Flutter `0.4.3` includes the corrected Core binary. Until upgrading, add
+a Run Script phase to the iOS `Runner` target after `Embed Frameworks` and before
+signing:
+
+```sh
+set -e
+
+CORE_PLIST="${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/NICardManagementSDKCore.framework/Info.plist"
+CORE_VERSION="0.2.2"
+
+if [ ! -f "$CORE_PLIST" ]; then
+  echo "warning: NICardManagementSDKCore.framework not found"
+  exit 0
+fi
+
+/usr/libexec/PlistBuddy -c "Delete :CFBundleShortVersionString" "$CORE_PLIST" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $CORE_VERSION" "$CORE_PLIST"
+```
+
+Run `Product > Clean Build Folder`, then create a new archive. Do not edit the
+SwiftPM cache directly. Affected Core binaries use `ProcessInfo.systemUptime`
+for request timing, so the host app must temporarily add
+`NSPrivacyAccessedAPICategorySystemBootTime` with reason `35F9.1` to its
+existing `PrivacyInfo.xcprivacy`:
+
+```xml
+<key>NSPrivacyAccessedAPITypes</key>
+<array>
+  <dict>
+    <key>NSPrivacyAccessedAPIType</key>
+    <string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+    <key>NSPrivacyAccessedAPITypeReasons</key>
+    <array>
+      <string>35F9.1</string>
+    </array>
+  </dict>
+</array>
+```
+
+Merge this dictionary with any existing privacy entries. The permanent Core
+fix uses `DispatchTime` and no longer requires this declaration.
 
 Then install packages:
 
