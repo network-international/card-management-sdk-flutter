@@ -74,5 +74,75 @@ void main() {
     final result = await platform.getPin();
     expect(result, '1234');
   });
+
+  group('native PIN errors', () {
+    setUp(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+            throw PlatformException(code: 'NETWORK_ERROR');
+          });
+    });
+
+    final throwsNetworkError = throwsA(
+      isA<PlatformException>().having((e) => e.code, 'code', 'NETWORK_ERROR'),
+    );
+
+    test('setPin throws PlatformException', () async {
+      await expectLater(platform.setPin('1234'), throwsNetworkError);
+    });
+
+    test('verifyPin throws PlatformException', () async {
+      await expectLater(platform.verifyPin('1234'), throwsNetworkError);
+    });
+
+    test('changePin throws PlatformException', () async {
+      await expectLater(platform.changePin('1234', '5678'), throwsNetworkError);
+    });
+
+    test('getPin throws PlatformException', () async {
+      await expectLater(platform.getPin(), throwsNetworkError);
+    });
+  });
+
+  group('native response without a success result', () {
+    setUp(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+            throw PlatformException(
+              code: 'INVALID_RESPONSE',
+              message: methodCall.method == 'getPin'
+                  ? 'Missing PIN in response'
+                  : 'Missing success result in response',
+            );
+          });
+    });
+
+    final throwsInvalidResponse = throwsA(
+      isA<PlatformException>().having(
+        (e) => e.code,
+        'code',
+        'INVALID_RESPONSE',
+      ),
+    );
+
+    test('setPin throws INVALID_RESPONSE', () async {
+      await expectLater(platform.setPin('1234'), throwsInvalidResponse);
+    });
+
+    test('verifyPin throws INVALID_RESPONSE', () async {
+      await expectLater(platform.verifyPin('1234'), throwsInvalidResponse);
+    });
+
+    test('changePin throws INVALID_RESPONSE', () async {
+      await expectLater(
+        platform.changePin('1234', '5678'),
+        throwsInvalidResponse,
+      );
+    });
+
+    test('getPin throws INVALID_RESPONSE', () async {
+      await expectLater(platform.getPin(), throwsInvalidResponse);
+    });
+  });
 }
 
