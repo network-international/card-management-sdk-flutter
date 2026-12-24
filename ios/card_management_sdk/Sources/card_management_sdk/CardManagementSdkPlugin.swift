@@ -101,15 +101,10 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
             return
         }
         api.setPin(pin: pin) { successResponse, errorResponse, _ in
-            if let error = errorResponse {
-                result(FlutterError(
-                    code: error.errorCode,
-                    message: error.errorMessage,
-                    details: Self.errorDetails(error)
-                ))
-                return
-            }
-            result(["status": successResponse?.message ?? "success"])
+            result(Self.pinStatusResult(
+                successMessage: successResponse?.message,
+                error: errorResponse.map { Self.flutterError(from: $0) }
+            ))
         }
     }
 
@@ -126,15 +121,10 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
             return
         }
         api.verifyPin(pin: pin) { successResponse, errorResponse, _ in
-            if let error = errorResponse {
-                result(FlutterError(
-                    code: error.errorCode,
-                    message: error.errorMessage,
-                    details: Self.errorDetails(error)
-                ))
-                return
-            }
-            result(["status": successResponse?.message ?? "success"])
+            result(Self.pinStatusResult(
+                successMessage: successResponse?.message,
+                error: errorResponse.map { Self.flutterError(from: $0) }
+            ))
         }
     }
 
@@ -152,15 +142,10 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
             return
         }
         api.changePin(oldPin: oldPin, newPin: newPin) { successResponse, errorResponse, _ in
-            if let error = errorResponse {
-                result(FlutterError(
-                    code: error.errorCode,
-                    message: error.errorMessage,
-                    details: Self.errorDetails(error)
-                ))
-                return
-            }
-            result(["status": successResponse?.message ?? "success"])
+            result(Self.pinStatusResult(
+                successMessage: successResponse?.message,
+                error: errorResponse.map { Self.flutterError(from: $0) }
+            ))
         }
     }
 
@@ -170,16 +155,51 @@ public class CardManagementSdkPlugin: NSObject, FlutterPlugin {
             return
         }
         api.getPin { viewPinResponse, errorResponse, _ in
-            if let error = errorResponse {
-                result(FlutterError(
-                    code: error.errorCode,
-                    message: error.errorMessage,
-                    details: Self.errorDetails(error)
-                ))
-                return
-            }
-            result(viewPinResponse)
+            result(Self.pinResult(
+                viewPinResponse,
+                error: errorResponse.map { Self.flutterError(from: $0) }
+            ))
         }
+    }
+
+    // MARK: - Result mapping
+
+    private static let invalidResponseCode = "INVALID_RESPONSE"
+
+    static func pinStatusResult(successMessage: String?, error: FlutterError?) -> Any {
+        if let error = error {
+            return error
+        }
+        guard let successMessage = successMessage else {
+            return FlutterError(
+                code: invalidResponseCode,
+                message: "Missing success result in response",
+                details: nil
+            )
+        }
+        return ["status": successMessage]
+    }
+
+    static func pinResult(_ pin: String?, error: FlutterError?) -> Any {
+        if let error = error {
+            return error
+        }
+        guard let pin = pin else {
+            return FlutterError(
+                code: invalidResponseCode,
+                message: "Missing PIN in response",
+                details: nil
+            )
+        }
+        return pin
+    }
+
+    private static func flutterError(from error: NIErrorResponse) -> FlutterError {
+        FlutterError(
+            code: error.errorCode,
+            message: error.errorMessage,
+            details: errorDetails(error)
+        )
     }
 
     private static func errorDetails(_ error: NIErrorResponse) -> [String: String]? {

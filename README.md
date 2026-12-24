@@ -292,6 +292,8 @@ try {
 }
 ```
 
+`setPin`, `verifyPin`, and `changePin` complete normally only when the native SDK reports success. If the native SDK returns neither a success result nor an error, they throw a `PlatformException` with code `INVALID_RESPONSE`. `getPin` throws the same error when the native SDK returns neither a PIN nor an error. Treat `INVALID_RESPONSE` as a failed operation.
+
 ## Public API
 
 ```dart

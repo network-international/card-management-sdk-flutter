@@ -1,6 +1,8 @@
 package global.network.card_management_sdk
 
 import ae.network.nicardmanagementsdk.api.interfaces.NICardManagementAPI as NICardManagementAPIInterface
+import ae.network.nicardmanagementsdk.api.interfaces.SuccessErrorResponse
+import ae.network.nicardmanagementsdk.api.interfaces.ViewPinErrorResponse
 import ae.network.nicardmanagementsdk.api.models.input.NIInput
 import ae.network.nicardmanagementsdk.api.models.output.NIErrorResponse
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -81,7 +83,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
 
             val cardDetails = response.details
             if (cardDetails == null) {
-                result.error("INVALID_RESPONSE", "Missing card details in response", null)
+                result.error(INVALID_RESPONSE, "Missing card details in response", null)
                 return@launchSdkCall
             }
 
@@ -107,13 +109,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             val response = withContext(Dispatchers.IO) {
                 sdkContext.api.setPin(pin, sdkContext.input)
             }
-
-            response.isError?.let {
-                result.error(errorCode(it), it.errorMessage, errorDetails(it))
-                return@launchSdkCall
-            }
-
-            result.success(mapOf("status" to (response.isSuccess?.message ?: "success")))
+            replyWithPinStatus(result, response)
         }
     }
 
@@ -129,13 +125,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             val response = withContext(Dispatchers.IO) {
                 sdkContext.api.verifyPin(pin, sdkContext.input)
             }
-
-            response.isError?.let {
-                result.error(errorCode(it), it.errorMessage, errorDetails(it))
-                return@launchSdkCall
-            }
-
-            result.success(mapOf("status" to (response.isSuccess?.message ?: "success")))
+            replyWithPinStatus(result, response)
         }
     }
 
@@ -152,13 +142,7 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             val response = withContext(Dispatchers.IO) {
                 sdkContext.api.changePin(oldPin, newPin, sdkContext.input)
             }
-
-            response.isError?.let {
-                result.error(errorCode(it), it.errorMessage, errorDetails(it))
-                return@launchSdkCall
-            }
-
-            result.success(mapOf("status" to (response.isSuccess?.message ?: "success")))
+            replyWithPinStatus(result, response)
         }
     }
 
@@ -168,14 +152,38 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
             val response = withContext(Dispatchers.IO) {
                 sdkContext.api.viewPin(sdkContext.input)
             }
-
-            response.error?.let {
-                result.error(errorCode(it), it.errorMessage, errorDetails(it))
-                return@launchSdkCall
-            }
-
-            result.success(response.pin?.encrypted_pin)
+            replyWithPin(result, response)
         }
+    }
+
+    internal fun replyWithPinStatus(result: Result, response: SuccessErrorResponse) {
+        response.isError?.let {
+            result.error(errorCode(it), it.errorMessage, errorDetails(it))
+            return
+        }
+
+        val success = response.isSuccess
+        if (success == null) {
+            result.error(INVALID_RESPONSE, "Missing success result in response", null)
+            return
+        }
+
+        result.success(mapOf("status" to success.message))
+    }
+
+    internal fun replyWithPin(result: Result, response: ViewPinErrorResponse) {
+        response.error?.let {
+            result.error(errorCode(it), it.errorMessage, errorDetails(it))
+            return
+        }
+
+        val pin = response.pin
+        if (pin == null) {
+            result.error(INVALID_RESPONSE, "Missing PIN in response", null)
+            return
+        }
+
+        result.success(pin.encrypted_pin)
     }
 
     private fun getSdkContext(result: Result): SdkContext? {
@@ -222,4 +230,8 @@ class CardManagementSdkPlugin : FlutterPlugin, MethodCallHandler {
         val api: NICardManagementAPIInterface,
         val input: NIInput
     )
+
+    private companion object {
+        const val INVALID_RESPONSE = "INVALID_RESPONSE"
+    }
 }

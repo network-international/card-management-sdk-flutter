@@ -1,3 +1,8 @@
+## Unreleased
+
+* `setPin`, `verifyPin`, and `changePin` now throw a `PlatformException` with code `INVALID_RESPONSE` when the native SDK returns neither a success result nor an error, instead of returning a `success` status.
+* `getPin` now throws a `PlatformException` with code `INVALID_RESPONSE` when the native SDK returns neither a PIN nor an error, instead of returning `null`.
+
 ## 0.4.3
 
 * Upgrade native Core to 0.2.3 so iOS framework slices include `CFBundleShortVersionString` and a privacy manifest.
